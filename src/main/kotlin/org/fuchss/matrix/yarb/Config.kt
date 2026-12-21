@@ -15,7 +15,7 @@ import java.io.File
  * @param[prefix] the command prefix the bot listens to. By default, "yarb"
  * @param[baseUrl] the base url of the matrix server the bot shall use
  * @param[username] the username of the bot's account
- * @param[password] the password of the bot's account
+ * @param[password] the password of the bot's account (leave empty or omit it for the OAuth2 device login)
  * @param[dataDirectory] the path to the databases and media folder
  * @param[admins] the matrix ids of the admins. E.g. "@user:invalid.domain"
  * @param[offsetInMinutes] the offset for reminders in minutes. E.g. "5" means that the reminder will be sent 5 minutes before the actual time
@@ -25,7 +25,7 @@ data class Config(
     @param:JsonProperty override val prefix: String = "yarb",
     @param:JsonProperty override val baseUrl: String,
     @param:JsonProperty override val username: String,
-    @param:JsonProperty override val password: String,
+    @param:JsonProperty override val password: String? = null,
     @param:JsonProperty override val dataDirectory: String,
     @param:JsonProperty override val admins: List<String>,
     @param:JsonProperty override val users: List<String> = listOf(),

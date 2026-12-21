@@ -2,13 +2,7 @@ package org.fuchss.matrix.yarb
 
 import de.connect2x.lognity.api.backend.Backend
 import de.connect2x.lognity.backend.DefaultBackend
-import de.connect2x.trixnity.client.MatrixClient
-import de.connect2x.trixnity.client.create
-import de.connect2x.trixnity.clientserverapi.client.MatrixClientAuthProviderData
-import de.connect2x.trixnity.clientserverapi.client.classicLogin
-import de.connect2x.trixnity.clientserverapi.model.authentication.IdentifierType
 import de.connect2x.trixnity.core.model.events.m.room.RoomMessageEventContent
-import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
 import org.fuchss.matrix.bots.MatrixBot
 import org.fuchss.matrix.bots.command.ChangeUsernameCommand
@@ -16,10 +10,8 @@ import org.fuchss.matrix.bots.command.Command
 import org.fuchss.matrix.bots.command.HelpCommand
 import org.fuchss.matrix.bots.command.LogoutCommand
 import org.fuchss.matrix.bots.command.QuitCommand
-import org.fuchss.matrix.bots.helper.createCryptoDriverModule
-import org.fuchss.matrix.bots.helper.createMediaStoreModule
-import org.fuchss.matrix.bots.helper.createRepositoriesModule
 import org.fuchss.matrix.bots.helper.decryptMessage
+import org.fuchss.matrix.bots.helper.getMatrixClient
 import org.fuchss.matrix.bots.helper.handleCommand
 import org.fuchss.matrix.bots.helper.handleEncryptedCommand
 import org.fuchss.matrix.yarb.commands.ReminderCommand
@@ -34,7 +26,7 @@ fun main() {
     runBlocking {
         val config = Config.load()
 
-        val matrixClient = getMatrixClient(config)
+        val matrixClient = getMatrixClient(config, deviceDisplayName = "${MatrixBot::class.java.`package`.name}-${Random.Default.nextInt()}")
         val matrixBot = MatrixBot(matrixClient, config)
 
         val timer = Timer(true)
@@ -78,28 +70,4 @@ fun main() {
             databaseFiles.filter { it.exists() }.forEach { it.delete() }
         }
     }
-}
-
-private suspend fun getMatrixClient(config: Config): MatrixClient {
-    val existingMatrixClient = MatrixClient.create(createRepositoriesModule(config), createMediaStoreModule(config), createCryptoDriverModule()).getOrNull()
-    if (existingMatrixClient != null) {
-        return existingMatrixClient
-    }
-
-    val matrixClient =
-        MatrixClient
-            .create(
-                createRepositoriesModule(config),
-                createMediaStoreModule(config),
-                createCryptoDriverModule(),
-                MatrixClientAuthProviderData
-                    .classicLogin(
-                        baseUrl = Url(config.baseUrl),
-                        identifier = IdentifierType.User(config.username),
-                        password = config.password,
-                        initialDeviceDisplayName = "${MatrixBot::class.java.`package`.name}-${Random.Default.nextInt()}"
-                    ).getOrThrow()
-            ).getOrThrow()
-
-    return matrixClient
 }
